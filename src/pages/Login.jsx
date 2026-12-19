@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { Button, Input, Card, Alert } from '../components/common/UI'
+import { isNetworkError } from '../services/api'
 
 export default function Login() {
   const { login }  = useAuth()
@@ -23,7 +24,7 @@ export default function Login() {
       await login(form.email, form.password)
       navigate('/advisor')
     } catch (err) {
-      setError(err.response?.data?.error || t('login.error_default'))
+      setError(err.response?.data?.error || (isNetworkError(err) ? t('common.server_waking') : t('login.error_default')))
     } finally {
       setLoading(false)
     }

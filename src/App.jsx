@@ -12,7 +12,6 @@ import ForgotPassword from './pages/ForgotPassword'
 import Register    from './pages/Register'
 import Dashboard   from './pages/Dashboard'
 import GISExplorer from './pages/GISExplorer'
-import Upgrade    from './pages/Upgrade'
 import LegalPage  from './pages/LegalPage'
 import About      from './pages/About'
 import { Spinner } from './components/common/UI'
@@ -46,7 +45,8 @@ function AppRoutes() {
           <Route path="/register"  element={<Register />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/gis-explorer" element={<GISExplorer />} />
-          <Route path="/upgrade"     element={<Upgrade />} />
+          {/* Paid tiers are on hold — Fursa is free. pages/Upgrade.jsx is kept, unrouted. */}
+          <Route path="/upgrade"     element={<Navigate to="/advisor" replace />} />
           <Route path="/terms"       element={<LegalPage />} />
           <Route path="/privacy"     element={<LegalPage />} />
           <Route path="/about"       element={<About />} />

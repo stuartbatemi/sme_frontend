@@ -3,10 +3,16 @@
 // come from a separate Node/FastAPI backend with no shared schema in
 // this repo, so `Promise<any>` is an honest type, not a placeholder.
 
+export function wakeBackend(): void
+export function isNetworkError(err: unknown): boolean
+
 export const authAPI: {
   register: (data: Record<string, any>) => Promise<any>
   login: (data: { email: string; password: string }) => Promise<any>
   logout: () => Promise<any>
+  forgotPassword: (payload: Record<string, any>) => Promise<any>
+  resetPasswordOtp: (data: Record<string, any>) => Promise<any>
+  resetPasswordLink: (data: Record<string, any>) => Promise<any>
 }
 
 export const advisoryAPI: {
@@ -21,7 +27,7 @@ export const consultantAPI: {
 }
 
 export const microfinanceAPI: {
-  list: (riskTier: string) => Promise<any>
+  list: (riskTier: string, lang?: string) => Promise<any>
 }
 
 export const userAPI: {
@@ -33,5 +39,8 @@ export const userAPI: {
 
 export const modelAPI: {
   districts: () => Promise<any>
-  activities: (sector?: string) => Promise<any>
+  sectors: (lang?: string) => Promise<any>
+  skills: (lang?: string) => Promise<any>
+  hobbies: (lang?: string) => Promise<any>
+  activities: (sector?: string, lang?: string) => Promise<any>
 }

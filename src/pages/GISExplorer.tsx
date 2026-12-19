@@ -138,7 +138,7 @@ export default function GISExplorer() {
           opacity: 0.5,
           fillOpacity: 0,
         },
-        onEachFeature: (feature, featureLayer) => {
+        onEachFeature: (feature: any, featureLayer: any) => {
           featureLayer.on('click', () => handleDistrictClick(key))
           featureLayer.on('mouseover', () => {
             if (selectedDistrict !== key) {

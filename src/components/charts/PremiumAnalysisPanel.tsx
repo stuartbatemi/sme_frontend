@@ -11,7 +11,7 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
-import { Card, Badge } from "../common/UI";
+import { Card } from "../common/UI";
 import { resolveCssVar } from "../../lib/chartTheme";
 
 const TIER_COLORS: Record<string, string> = {
@@ -109,7 +109,6 @@ export function PremiumAnalysisPanel({
             >
               {t("chart.success_distribution")}
             </p>
-            <Badge label="premium" />
           </div>
           <div style={{ position: "relative" }}>
             <ResponsiveContainer width="100%" height={220}>
@@ -241,7 +240,6 @@ export function PremiumAnalysisPanel({
             {t("chart.profit_comparison")}
             {recs.length > 10 ? ` (top 10 / ${recs.length})` : ""}
           </p>
-          <Badge label="premium" />
         </div>
         <ResponsiveContainer width="100%" height={Math.max(220, topBarData.length * 34)}>
           <BarChart

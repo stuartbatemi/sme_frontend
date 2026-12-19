@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { Button, Input, Select, Card, Alert, Checkbox } from '../components/common/UI'
 import TurnstileWidget from '../components/common/TurnstileWidget'
+import { isNetworkError } from '../services/api'
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
 
@@ -55,7 +56,7 @@ export default function Register() {
       setError(
         err.response?.data?.error ||
         err.response?.data?.errors?.[0]?.msg ||
-        t('register.error_default')
+        (isNetworkError(err) ? t('common.server_waking') : t('register.error_default'))
       )
       // A failed submission may have consumed the CAPTCHA token
       // server-side (Turnstile tokens are single-use) — force a fresh

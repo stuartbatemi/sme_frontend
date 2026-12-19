@@ -34,7 +34,7 @@ export const translations = {
     'hero.subline': 'for Dar es Salaam',
     'hero.body': "Find out if your business idea will succeed, discover which business to start based on real data across all six districts.",
     'hero.cta_primary': 'Get Free Advice →',
-    'hero.cta_secondary': 'Create Premium Account',
+    'hero.cta_secondary': 'Create Free Account',
 
     // ── Home page sections ─────────────────────────────────────
     'home.greeting_user': 'Hello {name},',
@@ -141,7 +141,7 @@ export const translations = {
     'advisor.try_again': '← Try again',
     'advisor.back_to_edit': '← Back to edit',
     'advisor.new_query': 'Start a new query',
-    'advisor.saved_premium': '✓ Saved to your Premium history.',
+    'advisor.saved_premium': '✓ Saved to your history.',
     'advisor.business_activity': 'BUSINESS ACTIVITY',
     'advisor.success_chance': 'SUCCESS CHANCE',
     'advisor.loan_risk': 'LOAN RISK',
@@ -325,13 +325,14 @@ export const translations = {
 
     'legal.privacy_sharing_title': '5. Who we share data with',
     'legal.privacy_sharing_intro': 'We share data only with the service providers needed to run Fursa, each acting as a data processor on our instructions:',
-    'legal.privacy_sharing_li1': 'Railway, hosts Fursa\u2019s backend server, MySQL database, and machine learning services.',
+    'legal.privacy_sharing_li1': 'Render, hosts Fursa\u2019s backend server and machine learning service.',
+    'legal.privacy_sharing_li4': 'TiDB Cloud (PingCAP), hosts Fursa\u2019s database, which holds account details and saved advisory history.',
     'legal.privacy_sharing_li2': 'Vercel, hosts the web application you\u2019re using right now.',
     'legal.privacy_sharing_li3': 'Groq, processes business-idea details you choose to view, only when you use the optional AI Consultant explanation feature (see Terms section 6).',
     'legal.privacy_sharing_never': 'Fursa does not sell your personal data, and does not share it with advertisers.',
 
     'legal.privacy_transfer_title': '6. Cross-border data transfer',
-    'legal.privacy_transfer_body': 'PDPA section 31 restricts transferring personal data outside Tanzania except with appropriate safeguards. Fursa\u2019s hosting providers (Railway, Vercel) and the Groq AI service operate infrastructure that may be located outside Tanzania, meaning your data may be processed on servers abroad when you use Fursa. This is disclosed plainly so you can make an informed choice; formal PDPC cross-border transfer approval, where required, is part of the outstanding registration work noted in section 1 above.',
+    'legal.privacy_transfer_body': 'PDPA section 31 restricts transferring personal data outside Tanzania except with appropriate safeguards. Fursa\u2019s hosting providers (Render, TiDB Cloud, Vercel) and the Groq AI service operate infrastructure that may be located outside Tanzania, meaning your data may be processed on servers abroad when you use Fursa. This is disclosed plainly so you can make an informed choice; formal PDPC cross-border transfer approval, where required, is part of the outstanding registration work noted in section 1 above.',
 
     'legal.privacy_retention_title': '7. How long we keep your data',
     'legal.privacy_retention_body': 'We keep your account and advisory session data for as long as your account is active, so your history stays available to you. If you delete your account, we delete your personal data within a reasonable period afterward, except where we\u2019re required to keep limited records (e.g. for security logs) for a short additional period, or where anonymised, non-identifying data has already been used in aggregate to improve the models.',
@@ -374,6 +375,7 @@ export const translations = {
     'login.no_account': "Don't have an account?",
     'login.create_account': 'Create a free account',
     'login.error_default': 'Login failed. Check your email and password.',
+    'common.server_waking': 'The server is waking up after a quiet spell. Please wait a minute and try again.',
 
     // ── Register page ───────────────────────────────────────────
     'register.title': 'Create your account',
@@ -444,8 +446,8 @@ export const translations = {
 
     // ── Dashboard ───────────────────────────────────────────────
     'dashboard.welcome_back': 'Welcome back',
-    'dashboard.subtitle': 'Your Premium advisory dashboard',
-    'dashboard.premium_badge': 'PREMIUM',
+    'dashboard.subtitle': 'Your advisory dashboard',
+    'dashboard.premium_badge': 'FREE · FULL ACCESS',
     'dashboard.stat_total_sessions': 'Total Sessions',
     'dashboard.stat_avg_profit': 'Avg Monthly Profit',
     'dashboard.stat_avg_roi': 'Avg ROI / year',
@@ -468,7 +470,7 @@ export const translations = {
     'dashboard.profile_district': 'District',
     'dashboard.profile_ward': 'Ward',
     'dashboard.profile_account_type': 'Account type',
-    'dashboard.profile_premium': 'Premium',
+    'dashboard.profile_premium': 'Free · full access',
     'dashboard.profile_member_since': 'Member since',
     'dashboard.logout': 'Log out',
     'dashboard.load_error': 'Failed to load history.',
@@ -503,7 +505,7 @@ export const translations = {
     'hero.subline': 'kwa Dar es Salaam',
     'hero.body': 'Jua kama wazo lako la biashara litafanikiwa au gundua biashara gani ya kuanzisha kwa kutumia takwimu halisi kutoka wilaya zote sita.',
     'hero.cta_primary': 'Pata Ushauri Bure →',
-    'hero.cta_secondary': 'Fungua Akaunti ya Premium',
+    'hero.cta_secondary': 'Fungua Akaunti ya Bure',
 
     // ── Home ────────────────────────────────────────────────────
     'home.greeting_user': 'Habari {name},',
@@ -610,7 +612,7 @@ export const translations = {
     'advisor.try_again': '← Jaribu tena',
     'advisor.back_to_edit': '← Rudi kuhariri',
     'advisor.new_query': 'Anza swali jipya',
-    'advisor.saved_premium': '✓ Imehifadhiwa kwenye historia yako ya Premium.',
+    'advisor.saved_premium': '✓ Imehifadhiwa kwenye historia yako.',
     'advisor.business_activity': 'SHUGHULI YA BIASHARA',
     'advisor.success_chance': 'NAFASI YA MAFANIKIO',
     'advisor.loan_risk': 'HATARI YA MKOPO',
@@ -737,6 +739,7 @@ export const translations = {
     'login.no_account': 'Huna akaunti?',
     'login.create_account': 'Fungua akaunti bila malipo',
     'login.error_default': 'Kuingia kumeshindikana. Angalia barua pepe na nenosiri lako.',
+    'common.server_waking': 'Seva inaamka baada ya kutotumika kwa muda. Tafadhali subiri dakika moja kisha ujaribu tena.',
 
     // ── Register page ───────────────────────────────────────────
     'register.title': 'Fungua akaunti yako',
@@ -808,8 +811,8 @@ export const translations = {
 
     // ── Dashboard ───────────────────────────────────────────────
     'dashboard.welcome_back': 'Karibu tena',
-    'dashboard.subtitle': 'Dashibodi yako ya ushauri wa Premium',
-    'dashboard.premium_badge': 'PREMIUM',
+    'dashboard.subtitle': 'Dashibodi yako ya ushauri',
+    'dashboard.premium_badge': 'BURE · UFIKIAJI KAMILI',
     'dashboard.stat_total_sessions': 'Jumla ya Vipindi',
     'dashboard.stat_avg_profit': 'Wastani wa Faida ya Mwezi',
     'dashboard.stat_avg_roi': 'Wastani wa ROI / mwaka',
@@ -832,7 +835,7 @@ export const translations = {
     'dashboard.profile_district': 'Wilaya',
     'dashboard.profile_ward': 'Kata',
     'dashboard.profile_account_type': 'Aina ya akaunti',
-    'dashboard.profile_premium': 'Premium',
+    'dashboard.profile_premium': 'Bure · ufikiaji kamili',
     'dashboard.profile_member_since': 'Mwanachama tangu',
     'dashboard.logout': 'Toka',
     'dashboard.load_error': 'Imeshindwa kupakia historia.',

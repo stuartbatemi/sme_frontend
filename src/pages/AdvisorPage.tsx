@@ -112,9 +112,8 @@ const emptyForm: AdvisorForm = {
 };
 
 export default function AdvisorPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, isPremium } = useAuth();
   const { t, lang } = useLanguage();
-  const isPremium = user?.tier === "premium";
   const navigate = useNavigate();
 
   // Require login — guests go to register

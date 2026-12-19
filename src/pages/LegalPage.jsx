@@ -11,7 +11,7 @@ import React, { useEffect } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 
-const LAST_UPDATED = 'August 8, 2026'
+const LAST_UPDATED = 'December 19, 2026'
 
 function Section({ id, title, children }) {
   return (
@@ -170,6 +170,7 @@ export default function LegalPage() {
         <p>{t('legal.privacy_sharing_intro')}</p>
         <ul style={{ paddingLeft: 20, marginTop: 8 }}>
           <li>{t('legal.privacy_sharing_li1')}</li>
+          <li>{t('legal.privacy_sharing_li4')}</li>
           <li>{t('legal.privacy_sharing_li2')}</li>
           <li>{t('legal.privacy_sharing_li3')}</li>
         </ul>

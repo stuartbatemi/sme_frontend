@@ -8,9 +8,26 @@ const RAW_API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 
 const node = axios.create({
   baseURL: RAW_API_URL ? `${RAW_API_URL}/api` : '/api',
-  timeout: 30000,
+  // 90 s, not 30: on free hosting the backend (and the model behind it) sleep after
+  // 15 idle minutes and take ~60 s to wake. A 30 s limit made the FIRST sign-up,
+  // login or prediction after a quiet spell fail with a network error.
+  timeout: 90000,
   headers: { 'Content-Type': 'application/json' },
 })
+
+// Wake the backend as soon as the site opens. Fire-and-forget: the answer is
+// ignored. By the time someone has read the landing page and filled in a form,
+// the server (and, via the backend's own start-up ping, the model) is awake.
+export function wakeBackend() {
+  if (!RAW_API_URL) return
+  axios.get(`${RAW_API_URL}/health`, { timeout: 90000 }).catch(() => {})
+}
+
+// True when the request never got an answer (server asleep, offline, timed out) —
+// as opposed to the server answering with an error such as 400 or 401.
+export function isNetworkError(err) {
+  return !err?.response
+}
 
 // Auto-attach JWT token to every Node request if logged in
 node.interceptors.request.use(config => {
@@ -24,7 +41,11 @@ node.interceptors.response.use(
   res => res,
   async err => {
     const original = err.config
-    if (err.response?.status === 401 && !original._retry) {
+    // A 401 from an auth call itself (wrong password on /auth/login, bad refresh token...)
+    // means "these credentials are wrong", NOT "your session expired". Treating it as
+    // expiry wiped storage and reloaded /login, so the error message never showed.
+    const isAuthCall = String(original?.url || '').startsWith('/auth/')
+    if (err.response?.status === 401 && !original._retry && !isAuthCall) {
       original._retry = true
       try {
         const refresh_token = localStorage.getItem('refresh_token')
@@ -70,7 +91,7 @@ export const advisoryAPI = {
 // the backend even calls Groq's completion, which is meaningfully
 // slower than a plain chat call.
 export const consultantAPI = {
-  analyze: (payload) => node.post('/consultant/analyze', payload, { timeout: 45000 }),
+  analyze: (payload) => node.post('/consultant/analyze', payload, { timeout: 90000 }),
 }
 
 // ── Microfinance (loan-path reference list) ─────────────────────────

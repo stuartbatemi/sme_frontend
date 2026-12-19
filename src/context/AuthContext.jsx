@@ -4,6 +4,10 @@ import { authAPI, userAPI } from '../services/api'
 
 const AuthContext = createContext(null)
 
+// Fursa is free: everyone gets the full (formerly Premium) experience.
+// Set VITE_FREE_ACCESS=false to bring the Regular/Premium split back.
+const FREE_ACCESS = import.meta.env.VITE_FREE_ACCESS !== 'false'
+
 export function AuthProvider({ children }) {
   const [user, setUser]       = useState(null)
   const [loading, setLoading] = useState(true)   // true while checking localStorage
@@ -14,7 +18,13 @@ export function AuthProvider({ children }) {
     if (token) {
       userAPI.me()
         .then(res => setUser(res.data))
-        .catch(() => localStorage.clear())   // token invalid/expired, clear it
+        .catch(err => {
+          // Clear the saved login ONLY when the server says the token is bad.
+          // A timeout / network error (e.g. the free server is still waking up)
+          // must not log a returning user out.
+          const status = err?.response?.status
+          if (status === 401 || status === 403) localStorage.clear()
+        })
         .finally(() => setLoading(false))
     } else {
       setLoading(false)
@@ -47,7 +57,7 @@ export function AuthProvider({ children }) {
     setUser(prev => ({ ...prev, ...updated }))
   }
 
-  const isPremium = user?.tier === 'premium'
+  const isPremium = FREE_ACCESS || user?.tier === 'premium'
 
   return (
     <AuthContext.Provider value={{

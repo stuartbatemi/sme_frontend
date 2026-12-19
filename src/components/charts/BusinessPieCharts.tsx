@@ -7,7 +7,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
-import { Card, Badge } from "../common/UI";
+import { Card } from "../common/UI";
 
 // Static brand hex values (matching legacy.css) rather than
 // var(--clr-...) — Recharts' <Cell fill=...> renders as a raw SVG
@@ -88,7 +88,6 @@ export function BusinessPieCharts({
           >
             {t("chart.market_position_title")}
           </p>
-          <Badge label="premium" />
         </div>
         <ResponsiveContainer width="100%" height={190}>
           <PieChart>
@@ -154,7 +153,6 @@ export function BusinessPieCharts({
           >
             {t("chart.capital_timeline_title")}
           </p>
-          <Badge label="premium" />
         </div>
         <ResponsiveContainer width="100%" height={190}>
           <PieChart>

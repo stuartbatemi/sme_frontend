@@ -149,7 +149,7 @@ export default function DistrictMapPicker({
 
         const layer = L.geoJSON(geojson, {
           style: IDLE_STYLE,
-          onEachFeature: (_feat, fl) => {
+          onEachFeature: (_feat: any, fl: any) => {
             fl.on('mouseover', () => {
               hovered.current = canonical
               if (mapRegion !== canonical) (fl as L.Path).setStyle(HOVER_STYLE)
