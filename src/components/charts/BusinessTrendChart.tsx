@@ -64,16 +64,18 @@ export function BusinessTrendChart({
   }
 
   return (
-    <div style={{ marginTop: "var(--space-3)" }}>
-      <ResponsiveContainer width="100%" height={140}>
+    <div>
+      <ResponsiveContainer width="100%" height={230}>
         <LineChart data={data} margin={{ top: 22, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={borderColor} />
           <XAxis
             dataKey="month"
-            tick={{ fontSize: 10, fill: textMutedColor }}
+            tick={{ fontSize: 11, fill: textMutedColor }}
             tickFormatter={(m: number) => `M${m}`}
+            interval="preserveStartEnd"
+            minTickGap={14}
           />
-          <YAxis tick={{ fontSize: 10, fill: textMutedColor }} tickFormatter={formatTick} />
+          <YAxis tick={{ fontSize: 11, fill: textMutedColor }} tickFormatter={formatTick} width={46} />
           <ReferenceLine y={0} stroke={textMutedColor} strokeDasharray="2 2" />
           <ReferenceLine
             x={Math.round(breakevenMonths)}
@@ -102,13 +104,14 @@ export function BusinessTrendChart({
             type="monotone"
             dataKey="net"
             stroke={primaryColor}
-            strokeWidth={2.5}
+            strokeWidth={3}
             dot={false}
-            isAnimationActive={false}
+            isAnimationActive
+            animationDuration={1100}
           />
         </LineChart>
       </ResponsiveContainer>
-      <p style={{ fontSize: 9.5, color: "var(--clr-text-3)", textAlign: "center", marginTop: 2 }}>
+      <p className="fx-note" style={{ textAlign: "center", marginTop: 8 }}>
         {t("chart.trajectory_disclaimer")}
       </p>
     </div>

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { advisoryAPI, userAPI } from '../services/api'
 import { Card, Badge, Button, Spinner, Alert } from '../components/common/UI'
+import { ClipboardList, User, Target, Lightbulb } from 'lucide-react'
 
 export default function Dashboard() {
   const { user, isPremium, logout } = useAuth()
@@ -99,7 +100,10 @@ export default function Dashboard() {
             borderBottom: tab === tabKey ? '2px solid var(--clr-primary)' : '2px solid transparent',
             textTransform: 'capitalize',
           }}>
-            {tabKey === 'history' ? `📋 ${t('dashboard.tab_history')}` : `👤 ${t('dashboard.tab_profile')}`}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              {tabKey === 'history' ? <ClipboardList size={16} aria-hidden="true" /> : <User size={16} aria-hidden="true" />}
+              {tabKey === 'history' ? t('dashboard.tab_history') : t('dashboard.tab_profile')}
+            </span>
           </button>
         ))}
       </div>
@@ -116,7 +120,7 @@ export default function Dashboard() {
 
           {sessions.length === 0 ? (
             <Card style={{ textAlign: 'center', padding: 'var(--space-12)' }}>
-              <p style={{ fontSize: '2rem', marginBottom: 'var(--space-4)' }}>📋</p>
+              <p style={{ display: 'grid', placeItems: 'center', color: 'var(--clr-text-3)', marginBottom: 'var(--space-4)' }}><ClipboardList size={40} strokeWidth={1.5} aria-hidden="true" /></p>
               <p style={{ color: 'var(--clr-text-2)', marginBottom: 'var(--space-4)' }}>
                 {t('dashboard.empty_title')}
               </p>
@@ -135,7 +139,7 @@ export default function Dashboard() {
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: '18px', flexShrink: 0,
                     }}>
-                      {s.path_type === 'A' ? '🎯' : '💡'}
+                      {s.path_type === 'A' ? <Target size={20} aria-hidden="true" /> : <Lightbulb size={20} aria-hidden="true" />}
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>

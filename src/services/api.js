@@ -90,6 +90,12 @@ export const advisoryAPI = {
 // runs an agentic web-search tool loop (real competitor lookups) before
 // the backend even calls Groq's completion, which is meaningfully
 // slower than a plain chat call.
+// Optional "street reality" answers. Anonymous (random visitor id); the token is attached
+// automatically when logged in. Always called fire-and-forget by the UI.
+export const insightsAPI = {
+  submit: (payload) => node.post('/insights', payload, { timeout: 20000 }),
+}
+
 export const consultantAPI = {
   analyze: (payload) => node.post('/consultant/analyze', payload, { timeout: 90000 }),
 }

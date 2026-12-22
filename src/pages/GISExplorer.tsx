@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import gsap from 'gsap'
+import { X } from 'lucide-react'
 import 'leaflet/dist/leaflet.css'
 import '../styles/gis-explorer.css'
 
@@ -342,8 +343,8 @@ export default function GISExplorer() {
         {/* Info Panel */}
         {selectedDistrictData && (
           <div className="info-panel">
-            <button className="panel-close" onClick={handleClosePanel}>
-              ✕
+            <button className="panel-close" onClick={handleClosePanel} aria-label="Close">
+              <X size={16} aria-hidden="true" />
             </button>
 
             <div className="panel-header">

@@ -37,11 +37,16 @@ export function ExportMenu({ rows, meta, filenameBase, chartsContainerRef, t }: 
     setOpen(false);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     setBusy(kind);
+    // Scroll-reveal hides sections until they are seen; force them visible so
+    // the exported report always contains every chart and section.
+    document.documentElement.classList.add("fx-exporting");
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     try {
       if (kind === "csv") exportCsv(rows, meta, filenameBase);
       else if (kind === "excel") exportExcel(rows, meta, filenameBase);
       else await exportPdf(rows, meta, filenameBase, chartsContainerRef?.current ?? null);
     } finally {
+      document.documentElement.classList.remove("fx-exporting");
       setBusy(null);
     }
   }

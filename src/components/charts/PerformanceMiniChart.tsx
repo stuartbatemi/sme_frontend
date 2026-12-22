@@ -21,6 +21,8 @@ interface PerformanceMiniChartProps {
   pageMaxRoi: number;
   pageMinBreakeven: number;
   labels: { profit: string; roi: string; speed: string; tapHint: string };
+  /** "lg" = full-width labelled bar rows for the detail view; default is the compact chart. */
+  size?: "sm" | "lg";
 }
 
 /**
@@ -42,6 +44,7 @@ export function PerformanceMiniChart({
   pageMaxRoi,
   pageMinBreakeven,
   labels,
+  size = "sm",
 }: PerformanceMiniChartProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const textMutedColor = resolveCssVar("--clr-text-3", "#9CA3AF");
@@ -79,6 +82,55 @@ export function PerformanceMiniChart({
       color: "#16A34A",
     },
   ];
+
+  if (size === "lg") {
+    // Plain bar rows: label on the left, the real figure on the right, a
+    // proportional bar between. Clearer than a tiny chart, and each bar grows
+    // in when the card is revealed (the parent remounts this on scroll-in).
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        {data.map((d, idx) => (
+          <div key={d.name}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: 12,
+                marginBottom: 7,
+              }}
+            >
+              <span style={{ fontSize: 13, fontWeight: 700, color: "var(--clr-text-2)" }}>
+                {d.name}
+              </span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--clr-text)", textAlign: "right" }}>
+                {d.raw}
+              </span>
+            </div>
+            <div
+              style={{
+                height: 12,
+                borderRadius: 999,
+                background: "rgba(15,23,42,.08)",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  width: `${Math.max(4, d.value)}%`,
+                  background: d.color,
+                  borderRadius: 999,
+                  transformOrigin: "left center",
+                  animation: `fx-grow .9s cubic-bezier(.22,1,.36,1) ${idx * 0.1}s both`,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div style={{ marginTop: "var(--space-3)" }}>

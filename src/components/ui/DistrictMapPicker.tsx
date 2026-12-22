@@ -5,6 +5,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { X, TriangleAlert, Check } from 'lucide-react'
 
 // ── Ward data (corrected — Ilala CBD split verified against official
 // admin divisions; ward count now matches source-of-truth used by the
@@ -271,7 +272,7 @@ export default function DistrictMapPicker({
                 color: 'rgba(255,255,255,0.5)', cursor: 'pointer', fontSize: 13, lineHeight: 1,
               }}
               aria-label="Clear district"
-            >✕</button>
+            ><X size={14} aria-hidden="true" /></button>
           </div>
         )}
 
@@ -288,7 +289,7 @@ export default function DistrictMapPicker({
       </div>
 
       {loadError && (
-        <p style={{ fontSize: 12, color: 'var(--clr-text-3)', marginTop: -4 }}>⚠ {loadError}</p>
+        <p style={{ fontSize: 12, color: 'var(--clr-text-3)', marginTop: -4, display: 'flex', alignItems: 'center', gap: 6 }}><TriangleAlert size={14} aria-hidden="true" />{loadError}</p>
       )}
 
       {/* ── FALLBACK — quick district buttons when map unavailable ── */}
@@ -376,8 +377,8 @@ export default function DistrictMapPicker({
           </div>
 
           {ward && (
-            <p style={{ fontSize: 12, color: 'var(--clr-success)', fontWeight: 600 }}>
-              ✓ Ward selected: <strong>{ward}</strong>
+            <p style={{ fontSize: 12, color: 'var(--clr-success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Check size={14} strokeWidth={3} aria-hidden="true" /> Ward selected: <strong>{ward}</strong>
             </p>
           )}
         </div>

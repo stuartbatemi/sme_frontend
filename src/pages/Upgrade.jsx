@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { userAPI } from '../services/api'
 import { Alert } from '../components/common/UI'
+import { PartyPopper, Smartphone, CreditCard, Check } from 'lucide-react'
 
 const ACCENT = '#E8A838'
 const TEAL   = '#0D6E6E'
@@ -72,7 +73,7 @@ export default function Upgrade() {
     return (
       <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
         <div style={{ textAlign: 'center', maxWidth: 480 }} className="animate-fadeUp">
-          <div style={{ fontSize: 64, marginBottom: 16 }}>🎉</div>
+          <div style={{ marginBottom: 16, color: 'var(--clr-accent, #E8A838)' }}><PartyPopper size={64} strokeWidth={1.6} aria-hidden="true" /></div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: 12 }}>
             Welcome to Premium!
           </h1>
@@ -122,7 +123,7 @@ export default function Upgrade() {
 
           {/* Method tabs */}
           <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
-            {[['mpesa', '📱 M-Pesa'], ['card', '💳 Card']].map(([k, label]) => (
+            {[['mpesa', 'M-Pesa', Smartphone], ['card', 'Card', CreditCard]].map(([k, label, Icon]) => (
               <button key={k} onClick={() => setMethod(k)} style={{
                 flex: 1, padding: '10px 0', borderRadius: 10,
                 border: `2px solid ${method === k ? TEAL : 'var(--clr-border)'}`,
@@ -130,7 +131,8 @@ export default function Upgrade() {
                 color: method === k ? TEAL : 'var(--clr-text-2)',
                 fontWeight: 700, fontSize: 14, cursor: 'pointer',
                 transition: 'all .15s ease',
-              }}>{label}</button>
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              }}><Icon size={17} aria-hidden="true" />{label}</button>
             ))}
           </div>
 
@@ -286,7 +288,7 @@ export default function Upgrade() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 32 }}>
               {FEATURES_FREE.map(f => (
                 <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: 'var(--clr-text-2)' }}>
-                  <span style={{ color: TEAL, fontWeight: 700, flexShrink: 0 }}>✓</span> {f}
+                  <span style={{ color: TEAL, flexShrink: 0, marginTop: 2 }}><Check size={16} strokeWidth={3} aria-hidden="true" /></span> {f}
                 </div>
               ))}
             </div>
@@ -327,7 +329,7 @@ export default function Upgrade() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 32 }}>
               {FEATURES_PREMIUM.map(f => (
                 <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>
-                  <span style={{ color: ACCENT, fontWeight: 700, flexShrink: 0 }}>✓</span> {f}
+                  <span style={{ color: ACCENT, flexShrink: 0, marginTop: 2 }}><Check size={16} strokeWidth={3} aria-hidden="true" /></span> {f}
                 </div>
               ))}
             </div>

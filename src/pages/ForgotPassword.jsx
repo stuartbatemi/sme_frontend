@@ -4,6 +4,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { authAPI } from '../services/api'
 import { Button, Input, Card, Alert } from '../components/common/UI'
+import { Mail, KeyRound, Smartphone, MailCheck } from 'lucide-react'
 
 // Screens:
 //  'choose'  — pick email-link / email-otp / sms-otp, enter contact, send
@@ -123,21 +124,21 @@ export default function ForgotPassword() {
                   onClick={() => setMethod('email_link')}
                   title={t('forgot.method_email')}
                   desc={t('forgot.method_email_desc')}
-                  icon="✉️"
+                  icon={<Mail size={22} aria-hidden="true" />}
                 />
                 <MethodOption
                   selected={method === 'email_otp'}
                   onClick={() => setMethod('email_otp')}
                   title={t('forgot.method_otp')}
                   desc={t('forgot.method_otp_desc')}
-                  icon="🔢"
+                  icon={<KeyRound size={22} aria-hidden="true" />}
                 />
                 <MethodOption
                   selected={method === 'sms_otp'}
                   onClick={() => setMethod('sms_otp')}
                   title={t('forgot.method_sms')}
                   desc={t('forgot.method_sms_desc')}
-                  icon="📱"
+                  icon={<Smartphone size={22} aria-hidden="true" />}
                 />
               </div>
 
@@ -177,7 +178,7 @@ export default function ForgotPassword() {
             </form>
           ) : screen === 'sent' ? (
             <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-              <p style={{ fontSize: '2rem' }}>📬</p>
+              <p style={{ display: 'grid', placeItems: 'center', color: 'var(--clr-primary)' }}><MailCheck size={44} strokeWidth={1.6} aria-hidden="true" /></p>
               <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem' }}>
                 {t('forgot.link_sent_title')}
               </h3>
@@ -256,7 +257,7 @@ function MethodOption({ selected, onClick, title, desc, icon }) {
         cursor: 'pointer', transition: 'border-color .15s ease, background .15s ease',
       }}
     >
-      <span style={{ fontSize: 22, flexShrink: 0 }}>{icon}</span>
+      <span style={{ flexShrink: 0, display: 'grid', placeItems: 'center', color: 'var(--clr-primary)' }}>{icon}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontWeight: 700, fontSize: 14, color: 'var(--clr-text)' }}>{title}</span>
         <span style={{ display: 'block', fontSize: 12, color: 'var(--clr-text-2)', marginTop: 2 }}>{desc}</span>

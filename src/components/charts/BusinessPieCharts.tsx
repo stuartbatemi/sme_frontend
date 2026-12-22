@@ -1,20 +1,14 @@
 import React from "react";
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  Legend,
-} from "recharts";
-import { Card } from "../common/UI";
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
+import { Users, Timer } from "lucide-react";
+import { Group } from "../ui/glass";
 
 // Static brand hex values (matching legacy.css) rather than
 // var(--clr-...) — Recharts' <Cell fill=...> renders as a raw SVG
 // presentation attribute, and CSS custom properties don't resolve
 // inside plain attribute strings, only inside style/CSS values. Using
 // var() here silently produced invisible/black slices.
-const POSITION_COLORS = ["#0D6E6E", "#CBD5E1"];
+const POSITION_COLORS = ["#0D6E6E", "#94A3B8"];
 const TIMELINE_COLORS = ["#E8A838", "#16A34A"];
 
 interface BusinessPieChartsProps {
@@ -26,6 +20,117 @@ interface BusinessPieChartsProps {
   t: (key: string) => string;
 }
 
+/** Legend with readable (theme-coloured) text — the default Recharts legend
+ *  paints the label in the slice colour, which made pale slices unreadable. */
+function LegendRow({ items }: { items: { name: string; color: string }[] }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        gap: "8px 18px",
+        marginTop: 6,
+      }}
+    >
+      {items.map((it) => (
+        <span
+          key={it.name}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 7,
+            fontSize: 12.5,
+            fontWeight: 600,
+            color: "var(--clr-text-2)",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{ width: 10, height: 10, borderRadius: 4, background: it.color }}
+          />
+          {it.name}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Donut({
+  data,
+  colors,
+  centerValue,
+  centerLabel,
+  formatter,
+}: {
+  data: { name: string; value: number }[];
+  colors: string[];
+  centerValue: string;
+  centerLabel: string;
+  formatter: (value: any, name: any) => [string, string];
+}) {
+  return (
+    <div style={{ position: "relative" }}>
+      <ResponsiveContainer width="100%" height={230}>
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            innerRadius="62%"
+            outerRadius="90%"
+            paddingAngle={3}
+            stroke="none"
+            startAngle={90}
+            endAngle={-270}
+            isAnimationActive
+            animationDuration={900}
+          >
+            {data.map((_, i) => (
+              <Cell key={i} fill={colors[i % colors.length]} />
+            ))}
+          </Pie>
+          <Tooltip
+            formatter={formatter}
+            contentStyle={{
+              background: "var(--clr-card)",
+              border: "1px solid var(--clr-border)",
+              borderRadius: 10,
+              fontSize: 12.5,
+            }}
+          />
+        </PieChart>
+      </ResponsiveContainer>
+      <div
+        style={{
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          textAlign: "center",
+          pointerEvents: "none",
+        }}
+      >
+        <div
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: "clamp(1.6rem, 5vw, 2.1rem)",
+            lineHeight: 1,
+            color: "var(--clr-text)",
+          }}
+        >
+          {centerValue}
+        </div>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--clr-text-3)", marginTop: 4 }}>
+          {centerLabel}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Deeper, per-business analysis in donut form — shown once a business is
  * selected from the recommendation list rather than crowding every card
@@ -35,6 +140,7 @@ interface BusinessPieChartsProps {
  *  - Capital recovery timeline: how a first year splits between
  *    "still recovering capital" and "generating net profit", based on
  *    the modelled break-even month.
+ * Each chart draws in when it scrolls into view (Group remounts it then).
  */
 export function BusinessPieCharts({
   startupCapitalTzs,
@@ -62,149 +168,45 @@ export function BusinessPieCharts({
   const beyondYearOne = breakeven > 12 ? Math.round(breakeven - 12) : 0;
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-        gap: "var(--space-4)",
-      }}
-    >
-      <Card>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "var(--space-3)",
-          }}
-        >
-          <p
-            style={{
-              fontSize: 12,
-              color: "var(--clr-text-3)",
-              fontWeight: 700,
-              letterSpacing: ".4px",
-            }}
-          >
-            {t("chart.market_position_title")}
-          </p>
-        </div>
-        <ResponsiveContainer width="100%" height={190}>
-          <PieChart>
-            <Pie
-              data={positionData}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              innerRadius={46}
-              outerRadius={74}
-              paddingAngle={3}
-              isAnimationActive={false}
-            >
-              {positionData.map((_, i) => (
-                <Cell key={i} fill={POSITION_COLORS[i % POSITION_COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip
-              formatter={(value: any, name: any) => [`${value}`, name]}
-              contentStyle={{
-                background: "var(--clr-card)",
-                border: "1px solid var(--clr-border)",
-                borderRadius: 8,
-                fontSize: 12,
-              }}
-            />
-            <Legend
-              verticalAlign="bottom"
-              height={32}
-              wrapperStyle={{ fontSize: 11, color: "var(--clr-text-2)" }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-        <p
-          style={{
-            fontSize: 11,
-            color: "var(--clr-text-3)",
-            textAlign: "center",
-            marginTop: 2,
-          }}
-        >
+    <div className="fx-grid-2">
+      <Group icon={Users} title={t("chart.market_position_title")} remount>
+        <Donut
+          data={positionData}
+          colors={POSITION_COLORS}
+          centerValue={String(similar)}
+          centerLabel={t("chart.businesses_label")}
+          formatter={(value: any, name: any) => [`${value}`, name]}
+        />
+        <LegendRow
+          items={positionData.map((d, i) => ({ name: d.name, color: POSITION_COLORS[i] }))}
+        />
+        <p className="fx-note" style={{ textAlign: "center", marginTop: 10 }}>
           {similar} {t("chart.similar_nearby_caption")}
         </p>
-      </Card>
+      </Group>
 
-      <Card>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "var(--space-3)",
-          }}
-        >
-          <p
-            style={{
-              fontSize: 12,
-              color: "var(--clr-text-3)",
-              fontWeight: 700,
-              letterSpacing: ".4px",
-            }}
-          >
-            {t("chart.capital_timeline_title")}
-          </p>
-        </div>
-        <ResponsiveContainer width="100%" height={190}>
-          <PieChart>
-            <Pie
-              data={timelineData}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              innerRadius={46}
-              outerRadius={74}
-              paddingAngle={3}
-              isAnimationActive={false}
-            >
-              {timelineData.map((_, i) => (
-                <Cell key={i} fill={TIMELINE_COLORS[i % TIMELINE_COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip
-              formatter={(value: any, name: any) => [
-                `${Math.round(Number(value))} ${t("advisor.months_unit")}`,
-                name,
-              ]}
-              contentStyle={{
-                background: "var(--clr-card)",
-                border: "1px solid var(--clr-border)",
-                borderRadius: 8,
-                fontSize: 12,
-              }}
-            />
-            <Legend
-              verticalAlign="bottom"
-              height={32}
-              wrapperStyle={{ fontSize: 11, color: "var(--clr-text-2)" }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-        <p
-          style={{
-            fontSize: 11,
-            color: "var(--clr-text-3)",
-            textAlign: "center",
-            marginTop: 2,
-          }}
-        >
+      <Group icon={Timer} title={t("chart.capital_timeline_title")} remount delay={0.08}>
+        <Donut
+          data={timelineData}
+          colors={TIMELINE_COLORS}
+          centerValue={String(Math.round(breakeven))}
+          centerLabel={t("advisor.months_unit")}
+          formatter={(value: any, name: any) => [
+            `${Math.round(Number(value))} ${t("advisor.months_unit")}`,
+            name,
+          ]}
+        />
+        <LegendRow
+          items={timelineData.map((d, i) => ({ name: d.name, color: TIMELINE_COLORS[i] }))}
+        />
+        <p className="fx-note" style={{ textAlign: "center", marginTop: 10 }}>
           {beyondYearOne > 0
             ? `${t("chart.breakeven_beyond_year_prefix")} ${beyondYearOne} ${t(
                 "chart.breakeven_beyond_year_suffix",
               )}`
             : `${t("chart.breakeven_marker")}: ${Math.round(breakeven)} ${t("advisor.months_unit")}`}
         </p>
-      </Card>
+      </Group>
     </div>
   );
 }

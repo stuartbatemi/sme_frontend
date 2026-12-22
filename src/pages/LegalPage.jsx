@@ -149,6 +149,7 @@ export default function LegalPage() {
           <li>{t('legal.privacy_what_li2')}</li>
           <li>{t('legal.privacy_what_li3')}</li>
           <li>{t('legal.privacy_what_li4')}</li>
+          <li>{t('legal.privacy_what_li5')}</li>
         </ul>
       </Section>
 
@@ -159,6 +160,7 @@ export default function LegalPage() {
           <li>{t('legal.privacy_why_li2')}</li>
           <li>{t('legal.privacy_why_li3')}</li>
           <li>{t('legal.privacy_why_li4')}</li>
+          <li>{t('legal.privacy_why_li5')}</li>
         </ul>
       </Section>
 

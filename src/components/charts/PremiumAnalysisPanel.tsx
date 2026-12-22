@@ -11,7 +11,7 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
-import { Card } from "../common/UI";
+import { GlassCard as Card } from "../ui/glass";
 import { resolveCssVar } from "../../lib/chartTheme";
 
 const TIER_COLORS: Record<string, string> = {
@@ -81,13 +81,7 @@ export function PremiumAnalysisPanel({
     }));
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-        gap: "var(--space-4)",
-      }}
-    >
+    <div className="fx-grid-2">
       {/* ── Interactive donut: tap a slice to filter the list below ── */}
       {pieData.length > 0 && (
         <Card>

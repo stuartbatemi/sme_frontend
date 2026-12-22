@@ -22,6 +22,10 @@ export const advisoryAPI: {
   experienceSearch: (q?: string) => Promise<any>
 }
 
+export const insightsAPI: {
+  submit: (payload: Record<string, any>) => Promise<any>
+}
+
 export const consultantAPI: {
   analyze: (payload: Record<string, any>) => Promise<any>
 }

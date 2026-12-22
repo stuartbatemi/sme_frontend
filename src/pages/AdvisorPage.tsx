@@ -1,7 +1,32 @@
 // src/pages/AdvisorPage.tsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  Banknote,
+  Briefcase,
+  CalendarDays,
+  ChevronRight,
+  CircleCheck,
+  Heart,
+  ListChecks,
+  Package,
+  Percent,
+  ShieldAlert,
+  Sparkles,
+  Store,
+  Timer,
+  TrendingUp,
+  TriangleAlert,
+  Users,
+  Wallet,
+  Wrench,
+  X,
+} from "lucide-react";
+import { GlassCard, Reveal, Group, GroupHeader, StatTile } from "../components/ui/glass";
+import StreetQuestions from "../components/advisor/StreetQuestions";
+import { streetAlreadyDone } from "../utils/streetSurvey";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import {
@@ -46,6 +71,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  Cell,
 } from "recharts";
 const MIN_CAPITAL = 20000;
 // Strips everything but digits, so pasted/typed commas, spaces, or a
@@ -122,6 +148,8 @@ export default function AdvisorPage() {
   }, [user, authLoading, navigate]);
 
   const [step, setStep] = useState(0);
+  // Optional street questions, shown right after a path is chosen (null = not showing).
+  const [street, setStreet] = useState<null | "A" | "B">(null);
   const [form, setForm] = useState<AdvisorForm>(emptyForm);
   const [matches, setMatches] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
@@ -203,6 +231,12 @@ export default function AdvisorPage() {
       }));
     }
   }, [user]);
+
+  // Choosing a path: ask the short optional street questions once per device, then continue.
+  function beginPath(p: "A" | "B") {
+    if (streetAlreadyDone()) setStep(1);
+    else setStreet(p);
+  }
 
   function set(field: keyof AdvisorForm, value: any) {
     setForm((p) => ({ ...p, [field]: value }));
@@ -425,53 +459,35 @@ export default function AdvisorPage() {
     );
   }
 
-  return (
-    <div>
-      {/* Upgrade banner for regular users */}
-      {!isPremium && (
-        <div
-          style={{
-            background: "linear-gradient(135deg, #0D3D3D 0%, #0a2a2a 100%)",
-            borderBottom: "1px solid rgba(232,168,56,0.30)",
-            padding: "10px 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 16,
-            flexWrap: "wrap",
-          }}
-        >
-          <p
-            style={{ fontSize: 13, color: "rgba(255,255,255,0.80)", margin: 0 }}
-          >
-            ✨ <strong style={{ color: "#E8A838" }}>Fursa LoNet 2.5</strong> —
-            faster & sharper predictions available
-          </p>
-          <button
-            onClick={() => navigate("/upgrade")}
-            style={{
-              background: "#E8A838",
-              color: "#1a0f00",
-              fontWeight: 700,
-              fontSize: 12,
-              padding: "6px 18px",
-              borderRadius: 999,
-              border: "none",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
+  if (street) {
+    return (
+      <div className="fx-bg">
+        <div className="fx-wrap">
+          <StreetQuestions
+            pathType={street}
+            onDone={() => {
+              setStreet(null);
+              setStep(1);
             }}
-          >
-            Upgrade — $10/mo
-          </button>
+          />
         </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={step === 4 ? "fx-bg" : undefined}>
       <div
-        style={{
-          padding: "var(--space-8) var(--space-4)",
-          maxWidth: 680,
-          margin: "0 auto",
-        }}
+        className={step === 4 ? "fx-wrap" : undefined}
+        style={
+          step === 4
+            ? undefined
+            : {
+                padding: "var(--space-8) var(--space-4)",
+                maxWidth: 680,
+                margin: "0 auto",
+              }
+        }
       >
         {/* Step 0: Choose path */}
         {step === 0 && (
@@ -507,7 +523,7 @@ export default function AdvisorPage() {
                 description={t("advisor.pathA_desc")}
                 onClick={() => {
                   set("path_type", "A");
-                  setStep(1);
+                  beginPath("A");
                 }}
                 className="animate-fadeUp"
                 style={{ animationDelay: "80ms" }}
@@ -521,7 +537,7 @@ export default function AdvisorPage() {
                 description={t("advisor.pathB_desc")}
                 onClick={() => {
                   set("path_type", "B");
-                  setStep(1);
+                  beginPath("B");
                 }}
                 className="animate-fadeUp"
                 style={{ animationDelay: "200ms" }}
@@ -751,7 +767,7 @@ export default function AdvisorPage() {
                               }}
                               aria-label="Remove"
                             >
-                              ✕
+                              <X size={15} aria-hidden="true" />
                             </button>
                           </div>
                         ))}
@@ -1227,12 +1243,16 @@ export default function AdvisorPage() {
                 {result.saved && (
                   <p
                     style={{
-                      textAlign: "center",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: 6,
                       marginTop: "var(--space-4)",
                       fontSize: "13px",
                       color: "var(--clr-success)",
                     }}
                   >
+                    <CircleCheck size={16} aria-hidden="true" />
                     {t("advisor.saved_premium")}
                   </p>
                 )}
@@ -1471,14 +1491,18 @@ function PathAResult({
     },
   };
 
+  const competition = Number(result.existing_similar_businesses_in_area) || 0;
+  const compLevel = competition < 5 ? "low" : competition < 20 ? "medium" : "high";
+  const compColor =
+    compLevel === "low"
+      ? "var(--clr-success)"
+      : compLevel === "medium"
+        ? "var(--clr-warning)"
+        : "var(--clr-danger)";
+  const compWidth = compLevel === "low" ? "34%" : compLevel === "medium" ? "67%" : "100%";
+
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-4)",
-      }}
-    >
+    <div className="fx-stack">
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <ExportMenu
           rows={exportRows}
@@ -1488,229 +1512,183 @@ function PathAResult({
           t={t}
         />
       </div>
-      <div ref={chartsRef}>
-      <Card>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            flexWrap: "wrap",
-            gap: "var(--space-3)",
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p
+
+      <div ref={chartsRef} className="fx-stack">
+        <Reveal>
+          <GlassCard tone="accent">
+            <div
               style={{
-                fontSize: "11px",
-                color: "var(--clr-text-3)",
-                fontWeight: 700,
-                marginBottom: 4,
-                letterSpacing: ".4px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                flexWrap: "wrap",
+                gap: 16,
+                marginBottom: 18,
               }}
             >
-              {t("advisor.business_activity")}
-            </p>
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.2rem,3vw,1.5rem)",
-                wordBreak: "break-word",
-              }}
-            >
-              {activityLabel || result.activity}
-            </h2>
-            <p
-              style={{
-                fontSize: "14px",
-                color: "var(--clr-text-2)",
-                marginTop: 4,
-              }}
-            >
-              {result.sector}
-            </p>
-          </div>
-          <div
-            style={{
-              textAlign: "right",
-              flexShrink: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              alignItems: "flex-end",
-            }}
-          >
-            <div>
-              <p
-                style={{
-                  fontSize: "11px",
-                  color: "var(--clr-text-3)",
-                  fontWeight: 700,
-                  marginBottom: 4,
-                  letterSpacing: ".4px",
-                }}
-              >
-                {t("advisor.success_chance")}
-              </p>
-              <TierBadge label={result.success_chance} />
-            </div>
-            {fundingType === "loan" && result.risk_tier && (
-              <div>
+              <div style={{ flex: "1 1 240px", minWidth: 0 }}>
                 <p
+                  className="fx-note"
+                  style={{ fontWeight: 700, textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 4 }}
+                >
+                  {t("advisor.business_activity")}
+                </p>
+                <h2
                   style={{
-                    fontSize: "11px",
-                    color: "var(--clr-text-3)",
-                    fontWeight: 700,
-                    marginBottom: 4,
-                    letterSpacing: ".4px",
+                    fontFamily: "var(--font-display)",
+                    fontSize: "clamp(1.3rem,3.4vw,1.9rem)",
+                    lineHeight: 1.15,
+                    wordBreak: "break-word",
                   }}
                 >
-                  {t("advisor.loan_risk")}
+                  {activityLabel || result.activity}
+                </h2>
+                <p style={{ fontSize: 14, color: "var(--clr-text-2)", marginTop: 6 }}>
+                  {result.sector}
                 </p>
-                <TierBadge label={result.risk_tier} />
               </div>
-            )}
-          </div>
-        </div>
-      </Card>
+              <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+                <div>
+                  <p className="fx-note" style={{ fontWeight: 700, marginBottom: 6 }}>
+                    {t("advisor.success_chance")}
+                  </p>
+                  <TierBadge label={result.success_chance} />
+                </div>
+                {fundingType === "loan" && result.risk_tier && (
+                  <div>
+                    <p className="fx-note" style={{ fontWeight: 700, marginBottom: 6 }}>
+                      {t("advisor.loan_risk")}
+                    </p>
+                    <TierBadge label={result.risk_tier} />
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="fx-tiles">
+              <StatTile
+                icon={Wallet}
+                label={t("advisor.starting_capital")}
+                value={`TZS ${fmt(result.startup_capital_tzs)}`}
+                sub={
+                  result.capital_source?.includes("typical")
+                    ? t("advisor.typical")
+                    : t("advisor.your_amount")
+                }
+              />
+              <StatTile
+                icon={Banknote}
+                label={t("advisor.monthly_profit")}
+                value={`TZS ${fmt(result.expected_monthly_profit_tzs)}`}
+              />
+              <StatTile
+                icon={Percent}
+                label={t("advisor.roi_year")}
+                value={`${result.roi_percent_per_year}%`}
+              />
+              <StatTile
+                icon={Timer}
+                label={t("advisor.breakeven")}
+                value={`${result.breakeven_months} ${t("advisor.months_unit")}`}
+              />
+            </div>
+          </GlassCard>
+        </Reveal>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))",
-          gap: "var(--space-3)",
-        }}
-      >
-        <StatBox
-          label={t("advisor.starting_capital")}
-          value={`TZS ${fmt(result.startup_capital_tzs)}`}
-          sub={
-            result.capital_source?.includes("typical")
-              ? t("advisor.typical")
-              : t("advisor.your_amount")
-          }
-        />
-        <StatBox
-          label={t("advisor.monthly_profit")}
-          value={`TZS ${fmt(result.expected_monthly_profit_tzs)}`}
-        />
-        <StatBox
-          label={t("advisor.roi_year")}
-          value={`${result.roi_percent_per_year}%`}
-        />
-        <StatBox
-          label={t("advisor.breakeven")}
-          value={`${result.breakeven_months} ${t("advisor.months_unit")}`}
-        />
-      </div>
+        <div className="fx-grid-2">
+          <Group icon={Wallet} title={t("chart.capital_vs_return")} remount>
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={chartData} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={chartBorderColor} vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 12.5, fill: chartTextColor2 }} tickLine={false} />
+                <YAxis
+                  tick={{ fontSize: 11.5, fill: chartTextMutedColor }}
+                  tickFormatter={formatTzsTick}
+                  tickLine={false}
+                  axisLine={false}
+                  width={52}
+                />
+                <Tooltip
+                  cursor={{ fill: "rgba(15,23,42,.05)" }}
+                  formatter={(v: any) => `TZS ${Number(v).toLocaleString()}`}
+                  contentStyle={{
+                    background: "var(--clr-card)",
+                    border: "1px solid var(--clr-border)",
+                    borderRadius: 10,
+                    fontSize: 13,
+                  }}
+                />
+                <Bar
+                  dataKey="value"
+                  radius={[10, 10, 0, 0]}
+                  maxBarSize={88}
+                  isAnimationActive
+                  animationDuration={900}
+                >
+                  {chartData.map((_: any, i: number) => (
+                    <Cell key={i} fill={i === 0 ? "#E8A838" : "#0D6E6E"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </Group>
 
-      <Card>
-        <p
-          style={{
-            fontSize: "12px",
-            color: "var(--clr-text-3)",
-            fontWeight: 700,
-            marginBottom: "var(--space-3)",
-            letterSpacing: ".4px",
-          }}
-        >
-          {t("chart.capital_vs_return")}
-        </p>
-        <ResponsiveContainer width="100%" height={200}>
-          <BarChart
-            data={chartData}
-            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke={chartBorderColor} />
-            <XAxis
-              dataKey="name"
-              tick={{ fontSize: 12, fill: chartTextColor2 }}
-            />
-            <YAxis
-              tick={{ fontSize: 11, fill: chartTextMutedColor }}
-              tickFormatter={formatTzsTick}
-            />
-            <Tooltip
-              formatter={(v: any) => `TZS ${Number(v).toLocaleString()}`}
-              contentStyle={{
-                background: "var(--clr-card)",
-                border: "1px solid var(--clr-border)",
-                borderRadius: 8,
-                fontSize: 13,
-              }}
-            />
-            <Bar
-              dataKey="value"
-              fill="#0D6E6E"
-              radius={[6, 6, 0, 0]}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </Card>
-
-      {isPremium && (
-        <Card>
-          <p
-            style={{
-              fontSize: "12px",
-              color: "var(--clr-text-3)",
-              fontWeight: 700,
-              marginBottom: "var(--space-3)",
-              letterSpacing: ".4px",
-            }}
-          >
-            {t("advisor.growth_trajectory_title")}
-          </p>
-          <BusinessTrendChart
-            capitalTzs={Number(result.startup_capital_tzs) || 0}
-            monthlyProfitTzs={Number(result.expected_monthly_profit_tzs) || 0}
-            breakevenMonths={Number(result.breakeven_months) || 0}
-            t={t}
-          />
-        </Card>
-      )}
-
-      <Card>
-        <p
-          style={{
-            fontSize: "12px",
-            color: "var(--clr-text-3)",
-            fontWeight: 700,
-            marginBottom: "var(--space-3)",
-            letterSpacing: ".4px",
-          }}
-        >
-          {t("advisor.competition_title")}
-        </p>
-        <p style={{ fontSize: "15px" }}>
-          {t("advisor.competition_prefix")}{" "}
-          <strong>{result.existing_similar_businesses_in_area}</strong>{" "}
-          {t("advisor.competition_suffix")}{" "}
-          {result.existing_similar_businesses_in_area < 5
-            ? t("advisor.competition_low")
-            : result.existing_similar_businesses_in_area < 20
-              ? t("advisor.competition_medium")
-              : t("advisor.competition_high")}
-        </p>
-      </Card>
-
-      {result.warnings?.length > 0 && (
-        <Card
-          style={{
-            background: "var(--clr-warning-lt)",
-            border: "1px solid var(--clr-warning)",
-          }}
-        >
-          {result.warnings.map((w: string, i: number) => (
-            <p
-              key={i}
-              style={{ fontSize: "14px", color: "var(--clr-warning)" }}
+          {isPremium && (
+            <Group
+              icon={TrendingUp}
+              title={t("advisor.growth_trajectory_title")}
+              remount
+              delay={0.08}
             >
-              ⚠ {w}
-            </p>
-          ))}
-        </Card>
-      )}
+              <BusinessTrendChart
+                capitalTzs={Number(result.startup_capital_tzs) || 0}
+                monthlyProfitTzs={Number(result.expected_monthly_profit_tzs) || 0}
+                breakevenMonths={Number(result.breakeven_months) || 0}
+                t={t}
+              />
+            </Group>
+          )}
+        </div>
+
+        <Group icon={Users} title={t("advisor.competition_title")}>
+          <p style={{ fontSize: 15.5, lineHeight: 1.5 }}>
+            {t("advisor.competition_prefix")} <strong>{competition}</strong>{" "}
+            {t("advisor.competition_suffix")}{" "}
+            {compLevel === "low"
+              ? t("advisor.competition_low")
+              : compLevel === "medium"
+                ? t("advisor.competition_medium")
+                : t("advisor.competition_high")}
+          </p>
+          <div
+            aria-hidden="true"
+            style={{ marginTop: 14, height: 10, borderRadius: 999, background: "rgba(15,23,42,.08)", overflow: "hidden" }}
+          >
+            <div style={{ height: "100%", width: compWidth, background: compColor, borderRadius: 999 }} />
+          </div>
+        </Group>
+
+        {result.warnings?.length > 0 && (
+          <Reveal>
+            <GlassCard tone="warn">
+              {result.warnings.map((w: string, i: number) => (
+                <p
+                  key={i}
+                  style={{
+                    display: "flex",
+                    gap: 10,
+                    alignItems: "flex-start",
+                    fontSize: 14,
+                    color: "var(--clr-warning)",
+                    marginTop: i ? 8 : 0,
+                  }}
+                >
+                  <TriangleAlert size={17} style={{ flex: "0 0 auto", marginTop: 2 }} aria-hidden="true" />
+                  <span>{w}</span>
+                </p>
+              ))}
+            </GlassCard>
+          </Reveal>
+        )}
       </div>
 
       <ConsultantPanel
@@ -1940,92 +1918,73 @@ export function PathBResult({
           />
         </div>
 
-        <div ref={chartsRef} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-          <Card style={{ border: "1.5px solid var(--clr-accent, var(--clr-primary))" }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                flexWrap: "wrap",
-                gap: 8,
-                marginBottom: "var(--space-3)",
-              }}
-            >
-              <div style={{ flex: 1, minWidth: 0 }}>
+        <div ref={chartsRef} className="fx-stack">
+          <Reveal>
+            <GlassCard tone="accent">
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  flexWrap: "wrap",
+                  gap: 14,
+                  marginBottom: 18,
+                }}
+              >
+                <div style={{ flex: "1 1 240px", minWidth: 0 }}>
+                  <h3
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: "clamp(1.25rem,3.2vw,1.8rem)",
+                      lineHeight: 1.15,
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {activeRec.activity}
+                  </h3>
+                  <p style={{ fontSize: 14, color: "var(--clr-text-2)", marginTop: 6 }}>
+                    {activeRec.sector}
+                  </p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <TierBadge label={activeRec.success_chance} />
+                  {fundingType === "loan" && activeRec.risk_tier && (
+                    <TierBadge label={`${activeRec.risk_tier} ${t("advisor.risk_suffix")}`} />
+                  )}
+                </div>
+              </div>
+
+              <div className="fx-tiles">
+                <StatTile icon={Wallet} label={t("advisor.capital_col")} value={`TZS ${fmt(activeRec.startup_capital_tzs)}`} />
+                <StatTile icon={Banknote} label={t("advisor.profit_col")} value={`TZS ${fmt(activeRec.expected_monthly_profit_tzs)}`} />
+                <StatTile icon={Percent} label={t("advisor.roi_col")} value={`${activeRec.roi_percent_per_year}%`} />
+                <StatTile
+                  icon={Timer}
+                  label={t("advisor.breakeven_col")}
+                  value={`${activeRec.breakeven_months} ${t("advisor.months_unit")}`}
+                />
+              </div>
+
+              <p className="fx-note" style={{ marginTop: 14 }}>
+                {activeRec.existing_similar_businesses_in_area} {t("advisor.similar_nearby")}
+              </p>
+              {activeRec.warning && (
                 <p
                   style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: "var(--clr-text-3)",
-                    letterSpacing: ".4px",
-                    marginBottom: 4,
+                    display: "flex",
+                    gap: 8,
+                    alignItems: "flex-start",
+                    fontSize: 13,
+                    color: "var(--clr-warning)",
+                    marginTop: 8,
                   }}
                 >
-                  {t("advisor.deep_dive_title")}
+                  <TriangleAlert size={16} style={{ flex: "0 0 auto", marginTop: 1 }} aria-hidden="true" />
+                  <span>{activeRec.warning}</span>
                 </p>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "clamp(1.15rem,2.8vw,1.5rem)",
-                    wordBreak: "break-word",
-                  }}
-                >
-                  {activeRec.activity}
-                </h3>
-                <span style={{ fontSize: 13, color: "var(--clr-text-2)" }}>
-                  {activeRec.sector}
-                </span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <TierBadge label={activeRec.success_chance} />
-                {fundingType === "loan" && activeRec.risk_tier && (
-                  <TierBadge label={`${activeRec.risk_tier} ${t("advisor.risk_suffix")}`} />
-                )}
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit,minmax(120px,1fr))",
-                gap: "var(--space-2)",
-              }}
-            >
-              {[
-                [t("advisor.capital_col"), `TZS ${fmt(activeRec.startup_capital_tzs)}`],
-                [t("advisor.profit_col"), `TZS ${fmt(activeRec.expected_monthly_profit_tzs)}`],
-                [t("advisor.roi_col"), `${activeRec.roi_percent_per_year}%`],
-                [
-                  t("advisor.breakeven_col"),
-                  `${activeRec.breakeven_months} ${t("advisor.months_unit")}`,
-                ],
-              ].map(([l, v]) => (
-                <div
-                  key={l}
-                  style={{
-                    background: "var(--clr-bg)",
-                    borderRadius: "var(--radius-sm)",
-                    padding: "10px 12px",
-                  }}
-                >
-                  <div style={{ fontSize: 11, color: "var(--clr-text-3)", fontWeight: 700 }}>
-                    {l}
-                  </div>
-                  <div style={{ fontSize: 14, fontWeight: 700, marginTop: 2 }}>{v}</div>
-                </div>
-              ))}
-            </div>
-
-            <p style={{ fontSize: 12.5, color: "var(--clr-text-3)", marginTop: "var(--space-3)" }}>
-              {activeRec.existing_similar_businesses_in_area} {t("advisor.similar_nearby")}
-            </p>
-            {activeRec.warning && (
-              <p style={{ fontSize: 12.5, color: "var(--clr-warning)", marginTop: "var(--space-2)" }}>
-                ⚠ {activeRec.warning}
-              </p>
-            )}
-          </Card>
+              )}
+            </GlassCard>
+          </Reveal>
 
           {isPremium ? (
             <>
@@ -2039,26 +1998,10 @@ export function PathBResult({
                 }
                 t={t}
               />
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                  gap: "var(--space-4)",
-                }}
-              >
-                <Card>
-                  <p
-                    style={{
-                      fontSize: 12,
-                      color: "var(--clr-text-3)",
-                      fontWeight: 700,
-                      marginBottom: "var(--space-3)",
-                      letterSpacing: ".4px",
-                    }}
-                  >
-                    {t("chart.profit_comparison")}
-                  </p>
+              <div className="fx-grid-2">
+                <Group icon={BarChart3} title={t("chart.profit_comparison")} hint={t("chart.compare_hint")} remount>
                   <PerformanceMiniChart
+                    size="lg"
                     profit={Number(activeRec.expected_monthly_profit_tzs) || 0}
                     roi={Number(activeRec.roi_percent_per_year) || 0}
                     breakevenMonths={Number(activeRec.breakeven_months) || 0}
@@ -2072,26 +2015,15 @@ export function PathBResult({
                       tapHint: t("chart.tap_for_details"),
                     }}
                   />
-                </Card>
-                <Card>
-                  <p
-                    style={{
-                      fontSize: 12,
-                      color: "var(--clr-text-3)",
-                      fontWeight: 700,
-                      marginBottom: "var(--space-3)",
-                      letterSpacing: ".4px",
-                    }}
-                  >
-                    {t("advisor.growth_trajectory_title")}
-                  </p>
+                </Group>
+                <Group icon={TrendingUp} title={t("advisor.growth_trajectory_title")} remount delay={0.08}>
                   <BusinessTrendChart
                     capitalTzs={Number(activeRec.startup_capital_tzs) || 0}
                     monthlyProfitTzs={Number(activeRec.expected_monthly_profit_tzs) || 0}
                     breakevenMonths={Number(activeRec.breakeven_months) || 0}
                     t={t}
                   />
-                </Card>
+                </Group>
               </div>
             </>
           ) : (
@@ -2263,11 +2195,11 @@ export function PathBResult({
       )}
 
       {filteredRecs.length === 0 && (
-        <Card>
+        <GlassCard>
           <p style={{ fontSize: 14, color: "var(--clr-text-2)" }}>
             {t("advisor.no_matches")}
           </p>
-        </Card>
+        </GlassCard>
       )}
 
       <div
@@ -2290,9 +2222,8 @@ export function PathBResult({
         {pageRecs.map((rec: any, i: number) => {
         const isHovered = i === hoveredIdx;
         return (
-        <Card
+        <GlassCard
           key={safePage * REC_PAGE_SIZE + i}
-          className="clay-card"
           onClick={() => openBusiness(i)}
           onMouseEnter={() => setHoveredIdx(i)}
           onMouseLeave={() => setHoveredIdx((h) => (h === i ? null : h))}
@@ -2305,13 +2236,8 @@ export function PathBResult({
               openBusiness(i);
             }
           }}
-          style={{
-            borderLeft: `4px solid ${isHovered ? "var(--clr-accent, var(--clr-primary))" : "var(--clr-primary)"}`,
-            cursor: "pointer",
-            outline: isHovered ? "2px solid var(--clr-accent, var(--clr-primary))" : "none",
-            outlineOffset: 2,
-            transition: "outline-color .15s ease, transform .1s ease",
-          }}
+          interactive
+          tone={isHovered ? "accent" : undefined}
         >
           <div
             style={{
@@ -2333,45 +2259,6 @@ export function PathBResult({
               >
                 #{safePage * REC_PAGE_SIZE + i + 1}
               </span>
-              {rec.matches_your_experience && (
-                <span
-                  style={{
-                    marginLeft: 8,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: "var(--clr-primary)",
-                    letterSpacing: ".3px",
-                  }}
-                >
-                  {t("advisor.based_on_experience")}
-                </span>
-              )}
-              {rec.matches_your_skills && (
-                <span
-                  style={{
-                    marginLeft: 8,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: "var(--clr-accent)",
-                    letterSpacing: ".3px",
-                  }}
-                >
-                  {t("advisor.based_on_skills")}
-                </span>
-              )}
-              {rec.matches_your_hobbies && (
-                <span
-                  style={{
-                    marginLeft: 8,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: "var(--clr-success)",
-                    letterSpacing: ".3px",
-                  }}
-                >
-                  {t("advisor.based_on_hobby")}
-                </span>
-              )}
               <h3
                 style={{
                   fontFamily: "var(--font-display)",
@@ -2385,6 +2272,28 @@ export function PathBResult({
               <span style={{ fontSize: "13px", color: "var(--clr-text-2)" }}>
                 {rec.sector}
               </span>
+              {(rec.matches_your_experience || rec.matches_your_skills || rec.matches_your_hobbies) && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                  {rec.matches_your_experience && (
+                    <span className="fx-chip">
+                      <Briefcase size={13} aria-hidden="true" />
+                      {t("advisor.based_on_experience")}
+                    </span>
+                  )}
+                  {rec.matches_your_skills && (
+                    <span className="fx-chip" data-tone="accent">
+                      <Wrench size={13} aria-hidden="true" />
+                      {t("advisor.based_on_skills")}
+                    </span>
+                  )}
+                  {rec.matches_your_hobbies && (
+                    <span className="fx-chip" data-tone="success">
+                      <Heart size={13} aria-hidden="true" />
+                      {t("advisor.based_on_hobby")}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
             <div
               style={{
@@ -2400,55 +2309,15 @@ export function PathBResult({
               )}
             </div>
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(120px,1fr))",
-              gap: "var(--space-2)",
-            }}
-          >
-            {[
-              [t("advisor.capital_col"), `TZS ${fmt(rec.startup_capital_tzs)}`],
-              [
-                t("advisor.profit_col"),
-                `TZS ${fmt(rec.expected_monthly_profit_tzs)}`,
-              ],
-              [t("advisor.roi_col"), `${rec.roi_percent_per_year}%`],
-              [
-                t("advisor.breakeven_col"),
-                `${rec.breakeven_months} ${t("advisor.months_unit")}`,
-              ],
-            ].map(([l, v]) => (
-              <div
-                key={l}
-                style={{
-                  background: "var(--clr-bg)",
-                  borderRadius: "var(--radius-sm)",
-                  padding: "10px 12px",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "10px",
-                    color: "var(--clr-text-3)",
-                    fontWeight: 700,
-                    letterSpacing: ".3px",
-                  }}
-                >
-                  {String(l).toUpperCase()}
-                </div>
-                <div
-                  style={{
-                    fontWeight: 700,
-                    fontSize: "14px",
-                    color: "var(--clr-text)",
-                    marginTop: 2,
-                  }}
-                >
-                  {v}
-                </div>
-              </div>
-            ))}
+          <div className="fx-tiles">
+            <StatTile icon={Wallet} label={t("advisor.capital_col")} value={`TZS ${fmt(rec.startup_capital_tzs)}`} />
+            <StatTile icon={Banknote} label={t("advisor.profit_col")} value={`TZS ${fmt(rec.expected_monthly_profit_tzs)}`} />
+            <StatTile icon={Percent} label={t("advisor.roi_col")} value={`${rec.roi_percent_per_year}%`} />
+            <StatTile
+              icon={Timer}
+              label={t("advisor.breakeven_col")}
+              value={`${rec.breakeven_months} ${t("advisor.months_unit")}`}
+            />
           </div>
           <p
             style={{
@@ -2463,25 +2332,34 @@ export function PathBResult({
           {rec.warning && (
             <p
               style={{
-                fontSize: "12px",
+                display: "flex",
+                gap: 8,
+                alignItems: "flex-start",
+                fontSize: "12.5px",
                 color: "var(--clr-warning)",
                 marginTop: "var(--space-2)",
               }}
             >
-              ⚠ {rec.warning}
+              <TriangleAlert size={15} style={{ flex: "0 0 auto", marginTop: 1 }} aria-hidden="true" />
+              <span>{rec.warning}</span>
             </p>
           )}
-          <p
+          <div
             style={{
-              fontSize: "11px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              gap: 2,
+              marginTop: "var(--space-3)",
+              fontSize: "12.5px",
               fontWeight: 700,
               color: isHovered ? "var(--clr-accent, var(--clr-primary))" : "var(--clr-text-3)",
-              marginTop: "var(--space-3)",
             }}
           >
-            {t("advisor.tap_for_analysis")}
-          </p>
-        </Card>
+            {t("advisor.tap_for_analysis").replace(/\s*[↓→]\s*$/, "")}
+            <ChevronRight size={16} aria-hidden="true" />
+          </div>
+        </GlassCard>
         );
         })}
       </div>
@@ -2490,7 +2368,7 @@ export function PathBResult({
           currently hovered, before committing to opening its full page.
           On narrow layouts this simply wraps below the list. ─────────── */}
       <div className="advisor-preview-aside" style={{ flex: "1 1 280px", position: "sticky", top: 84, minWidth: 260 }}>
-        <Card style={{ minHeight: 220 }}>
+        <GlassCard style={{ minHeight: 220 }}>
           {hoveredIdx !== null && pageRecs[hoveredIdx] ? (
             <BusinessPreviewMini rec={pageRecs[hoveredIdx]} isPremium={isPremium} fmt={fmt} t={t} />
           ) : (
@@ -2513,7 +2391,7 @@ export function PathBResult({
               </p>
             </div>
           )}
-        </Card>
+        </GlassCard>
       </div>
       </div>
       </div>
@@ -2555,210 +2433,133 @@ function ConsultantPanel({ payload }: { payload: any }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const outlooks: [string, string][] = data
+    ? [
+        [t("consultant.3month"), data.three_month_outlook],
+        [t("consultant.6month"), data.six_month_outlook],
+        [t("consultant.12month"), data.twelve_month_outlook],
+      ]
+    : [];
+  const List = ({ items, numbered, tone }: { items: string[]; numbered?: boolean; tone?: "warn" }) => (
+    <ul className="fx-list" data-tone={tone}>
+      {items.map((x, i) => (
+        <li key={i}>
+          <span className="fx-mk" data-numbered={numbered ? "true" : undefined} aria-hidden="true">
+            {numbered ? i + 1 : ""}
+          </span>
+          <span style={{ minWidth: 0 }}>{x}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div style={{ marginTop: "var(--space-3)" }}>
-      <p
-        style={{
-          fontSize: 11,
-          fontWeight: 700,
-          color: "var(--clr-text-3)",
-          letterSpacing: ".4px",
-          marginBottom: "var(--space-2)",
-        }}
-      >
-        {t("consultant.title")}
-      </p>
+    <div className="fx-stack" style={{ marginTop: "var(--space-3)" }}>
+      <Reveal>
+        <GlassCard>
+          <GroupHeader icon={Sparkles} title={t("consultant.title")} tone="accent" />
 
-      {loading && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "var(--space-3) 0",
-            color: "var(--clr-text-2)",
-            fontSize: 13.5,
-          }}
-        >
-          <span
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: "50%",
-              border: "2px solid var(--clr-border)",
-              borderTopColor: "var(--clr-primary)",
-              display: "inline-block",
-              animation: "spin 0.8s linear infinite",
-            }}
-          />
-          {t("consultant.loading")}
-        </div>
-      )}
+          {loading && (
+            <div aria-live="polite">
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  color: "var(--clr-text-2)",
+                  fontSize: 13.5,
+                  marginBottom: 14,
+                }}
+              >
+                <span
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: "50%",
+                    border: "2px solid var(--clr-border)",
+                    borderTopColor: "var(--clr-primary)",
+                    display: "inline-block",
+                    animation: "spin 0.8s linear infinite",
+                  }}
+                />
+                {t("consultant.loading")}
+              </div>
+              <div className="fx-grid-3">
+                {[0, 1, 2].map((i) => (
+                  <div className="fx-tile" key={i}>
+                    <div className="fx-skel" style={{ width: "40%", marginBottom: 12 }} />
+                    <div className="fx-skel" style={{ marginBottom: 8 }} />
+                    <div className="fx-skel" style={{ marginBottom: 8 }} />
+                    <div className="fx-skel" style={{ width: "70%" }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
-      {!loading && err && (
-        <div>
-          <Alert type="error" message={err} />
-          <Button variant="secondary" onClick={explain} style={{ marginTop: "var(--space-2)" }}>
-            {t("consultant.retry")}
-          </Button>
-        </div>
-      )}
+          {!loading && err && (
+            <div>
+              <Alert type="error" message={err} />
+              <Button variant="secondary" onClick={explain} style={{ marginTop: "var(--space-2)" }}>
+                {t("consultant.retry")}
+              </Button>
+            </div>
+          )}
+
+          {!loading && data && (
+            <div className="fx-grid-3">
+              {outlooks.map(([label, text]) => (
+                <div className="fx-tile" key={label}>
+                  <div className="fx-tile-label">
+                    <CalendarDays size={13} strokeWidth={2.2} aria-hidden="true" />
+                    <span>{label}</span>
+                  </div>
+                  <p style={{ fontSize: 14.5, lineHeight: 1.5, marginTop: 8 }}>{text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </GlassCard>
+      </Reveal>
 
       {!loading && data && (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--space-3)",
-          }}
-        >
-          <div>
-            <p
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: "var(--clr-text-3)",
-                letterSpacing: ".4px",
-              }}
-            >
-              {t("consultant.3month")}
-            </p>
-            <p style={{ fontSize: 14 }}>{data.three_month_outlook}</p>
-          </div>
-          <div>
-            <p
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: "var(--clr-text-3)",
-                letterSpacing: ".4px",
-              }}
-            >
-              {t("consultant.6month")}
-            </p>
-            <p style={{ fontSize: 14 }}>{data.six_month_outlook}</p>
-          </div>
-          <div>
-            <p
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: "var(--clr-text-3)",
-                letterSpacing: ".4px",
-              }}
-            >
-              {t("consultant.12month")}
-            </p>
-            <p style={{ fontSize: 14 }}>{data.twelve_month_outlook}</p>
-          </div>
-          {data.real_world_competition?.length > 0 && (
-            <div>
-              <p
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: "var(--clr-text-3)",
-                  letterSpacing: ".4px",
-                  marginBottom: 4,
-                }}
-              >
-                {t("consultant.competition_title")}
-              </p>
-              <ul style={{ paddingLeft: 18, fontSize: 14 }}>
-                {data.real_world_competition.map((c: string, i: number) => (
-                  <li key={i} style={{ marginBottom: 4 }}>
-                    {c}
-                  </li>
-                ))}
-              </ul>
-              <p
-                style={{
-                  fontSize: 10.5,
-                  color: "var(--clr-text-3)",
-                  fontStyle: "italic",
-                }}
-              >
-                {t("consultant.competition_disclaimer")}
-              </p>
-            </div>
-          )}
-          {data.first_30_days?.length > 0 && (
-            <div>
-              <p
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: "var(--clr-text-3)",
-                  letterSpacing: ".4px",
-                  marginBottom: 4,
-                }}
-              >
-                {t("consultant.first30")}
-              </p>
-              <ol style={{ paddingLeft: 18, fontSize: 14 }}>
-                {data.first_30_days.map((step: string, i: number) => (
-                  <li key={i} style={{ marginBottom: 4 }}>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-          {data.supplier_guidance && (
-            <div>
-              <p
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: "var(--clr-text-3)",
-                  letterSpacing: ".4px",
-                }}
-              >
-                {t("consultant.suppliers")}
-              </p>
-              <p style={{ fontSize: 14 }}>{data.supplier_guidance}</p>
-            </div>
-          )}
-          {data.risk_factors_outside_the_model?.length > 0 && (
-            <div>
-              <p
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: "var(--clr-text-3)",
-                  letterSpacing: ".4px",
-                  marginBottom: 4,
-                }}
-              >
-                {t("consultant.risks")}
-              </p>
-              <ul style={{ paddingLeft: 18, fontSize: 14 }}>
-                {data.risk_factors_outside_the_model.map(
-                  (r: string, i: number) => (
-                    <li key={i} style={{ marginBottom: 4 }}>
-                      {r}
-                    </li>
-                  ),
+        <>
+          <div className="fx-grid-2">
+            {data.real_world_competition?.length > 0 && (
+              <Group icon={Store} title={t("consultant.competition_title")}>
+                <List items={data.real_world_competition} />
+                {data.search_used !== false && (
+                  <p className="fx-note" style={{ fontStyle: "italic", marginTop: 12 }}>
+                    {t("consultant.competition_disclaimer")}
+                  </p>
                 )}
-              </ul>
-            </div>
-          )}
-          <p
-            style={{
-              fontSize: 11,
-              color: "var(--clr-text-3)",
-              fontStyle: "italic",
-            }}
-          >
+              </Group>
+            )}
+            {data.first_30_days?.length > 0 && (
+              <Group icon={ListChecks} title={t("consultant.first30")} delay={0.06}>
+                <List items={data.first_30_days} numbered />
+              </Group>
+            )}
+            {data.supplier_guidance && (
+              <Group icon={Package} title={t("consultant.suppliers")}>
+                <p style={{ fontSize: 14.5, lineHeight: 1.55 }}>{data.supplier_guidance}</p>
+              </Group>
+            )}
+            {data.risk_factors_outside_the_model?.length > 0 && (
+              <Group icon={ShieldAlert} tone="warn" title={t("consultant.risks")} delay={0.06}>
+                <List items={data.risk_factors_outside_the_model} tone="warn" />
+              </Group>
+            )}
+          </div>
+          <p className="fx-note" style={{ fontStyle: "italic", textAlign: "center" }}>
             {data.generated_by}
           </p>
-        </div>
+        </>
       )}
     </div>
   );
 }
 
-// ── Microfinance panel (loan funding path) ────────────────────────
 function MicrofinancePanel({ defaultRiskTier }: { defaultRiskTier: string }) {
   const { t, lang } = useLanguage();
   const [tier, setTier] = useState(defaultRiskTier || "Medium");
@@ -2793,7 +2594,7 @@ function MicrofinancePanel({ defaultRiskTier }: { defaultRiskTier: string }) {
   }, [tier, lang]);
 
   return (
-    <Card style={{ marginTop: "var(--space-4)" }}>
+    <GlassCard style={{ marginTop: "var(--space-4)" }}>
       <div
         style={{
           display: "flex",
@@ -2921,6 +2722,6 @@ function MicrofinancePanel({ defaultRiskTier }: { defaultRiskTier: string }) {
       >
         {t("microfinance.disclaimer")}
       </p>
-    </Card>
+    </GlassCard>
   );
 }
